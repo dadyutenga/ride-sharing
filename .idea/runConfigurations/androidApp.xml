@@ -1,0 +1,19 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="androidApp" type="AndroidRunConfigurationType" factoryName="Android App">
+    <module name="ride-shairing.androidApp" />
+    <option name="DEPLOY" value="true" />
+    <option name="DEPLOY_APK_FROM_BUNDLE" value="false" />
+    <option name="DEPLOY_AS_INSTANT" value="false" />
+    <option name="ARTIFACT_NAME" value="" />
+    <option name="PM_INSTALL_OPTIONS">
+      <InstallerOptions>
+        <option name="AUTO_INSTALL_USER_PACKAGES" value="true" />
+        <option name="LIST_USERS" value="false" />
+      </InstallerOptions>
+    </option>
+    <option name="ACTIVITY_CLASS" value="" />
+    <method v="2">
+      <option name="Android.Gradle.BeforeRunTask" enabled="true" />
+    </method>
+  </configuration>
+</component>
