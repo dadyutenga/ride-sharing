@@ -37,10 +37,16 @@ kotlin {
             implementation(compose.foundation)
             implementation(compose.material3)
             implementation(compose.ui)
+            // Multiplatform @Preview support (renders in Android Studio)
+            implementation(compose.components.uiToolingPreview)
 
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.jetbrains.lifecycle.viewmodel)
             implementation(libs.jetbrains.navigation.compose)
+        }
+        androidMain.dependencies {
+            // Renders @Preview composables in Android Studio
+            implementation(compose.uiTooling)
         }
         commonTest.dependencies {
             implementation(kotlin("test"))

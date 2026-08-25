@@ -26,6 +26,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import com.qarmalabs.ridesaretz.driver.components.RSPrimaryButton
 import com.qarmalabs.ridesaretz.driver.components.RSSecondaryButton
+import org.jetbrains.compose.ui.tooling.preview.Preview
+import com.qarmalabs.ridesaretz.driver.theme.RideShareDriverTheme
 import com.qarmalabs.ridesaretz.driver.theme.RSColor
 import com.qarmalabs.ridesaretz.driver.theme.RSShape
 import com.qarmalabs.ridesaretz.driver.theme.RSSpacing
@@ -75,6 +77,23 @@ fun OnboardingScreen(
         }
     }
 
+    OnboardingContent(
+        state = state,
+        onNextPage = { viewModel.dispatch(OnboardingIntent.NextPage) },
+        onPreviousPage = { viewModel.dispatch(OnboardingIntent.PreviousPage) },
+        onSkip = { viewModel.dispatch(OnboardingIntent.Skip) },
+        onFinish = { viewModel.dispatch(OnboardingIntent.Finish) },
+    )
+}
+
+@Composable
+private fun OnboardingContent(
+    state: OnboardingState,
+    onNextPage: () -> Unit,
+    onPreviousPage: () -> Unit,
+    onSkip: () -> Unit,
+    onFinish: () -> Unit,
+) {
     val page = pages[state.page]
 
     Column(
@@ -139,7 +158,7 @@ fun OnboardingScreen(
         if (!state.isLastPage) {
             RSSecondaryButton(
                 text = "Ruka",
-                onClick = { viewModel.dispatch(OnboardingIntent.Skip) },
+                onClick = onSkip,
             )
             Spacer(Modifier.height(RSSpacing.M))
         }
@@ -151,8 +170,7 @@ fun OnboardingScreen(
                 else -> "Endelea"
             },
             onClick = {
-                if (state.isLastPage) viewModel.dispatch(OnboardingIntent.Finish)
-                else viewModel.dispatch(OnboardingIntent.NextPage)
+                if (state.isLastPage) onFinish() else onNextPage()
             },
             isLoading = state.isFinishing,
         )
@@ -166,9 +184,32 @@ fun OnboardingScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(vertical = RSSpacing.M)
-                    .clickable { viewModel.dispatch(OnboardingIntent.PreviousPage) },
+                    .clickable(onClick = onPreviousPage),
             )
         }
         Spacer(Modifier.height(RSSpacing.L))
+    }
+}
+
+
+@Preview
+@Composable
+private fun OnboardingFirstPagePreview() {
+    RideShareDriverTheme {
+        OnboardingContent(
+            state = OnboardingState(page = 0),
+            onNextPage = {}, onPreviousPage = {}, onSkip = {}, onFinish = {},
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun OnboardingLastPagePreview() {
+    RideShareDriverTheme {
+        OnboardingContent(
+            state = OnboardingState(page = 3),
+            onNextPage = {}, onPreviousPage = {}, onSkip = {}, onFinish = {},
+        )
     }
 }

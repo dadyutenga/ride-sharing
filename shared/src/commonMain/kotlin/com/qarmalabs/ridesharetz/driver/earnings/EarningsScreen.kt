@@ -19,6 +19,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import org.jetbrains.compose.ui.tooling.preview.Preview
+import com.qarmalabs.ridesaretz.driver.preview.PreviewData
+import com.qarmalabs.ridesaretz.driver.theme.RideShareDriverTheme
 import com.qarmalabs.ridesaretz.driver.components.RSCard
 import com.qarmalabs.ridesaretz.driver.components.RSEmptyState
 import com.qarmalabs.ridesaretz.driver.components.RSLoadingState
@@ -38,6 +41,11 @@ fun EarningsScreen(viewModel: EarningsViewModel) {
 
     LaunchedEffect(Unit) { viewModel.load() }
 
+    EarningsContent(state = state, onRetry = { viewModel.load() })
+}
+
+@Composable
+private fun EarningsContent(state: EarningsUiState, onRetry: () -> Unit) {
     RSScaffold { _ ->
         when {
             state.isLoading -> RSLoadingState("Inapakia mapato...")
@@ -46,7 +54,7 @@ fun EarningsScreen(viewModel: EarningsViewModel) {
                 title = "Samahani",
                 message = state.errorMessage ?: "",
                 actionText = "JARIBU TENA",
-                onAction = { viewModel.load() },
+                onAction = onRetry,
             )
 
             state.summary == null -> RSEmptyState(
@@ -136,5 +144,31 @@ private fun EarningsRow(label: String, value: String) {
     ) {
         Text(label, style = RSType.Label)
         Text(value, style = RSType.Body)
+    }
+}
+
+
+@Preview
+@Composable
+private fun EarningsLoadedPreview() {
+    val state = EarningsUiState(
+        isLoading = false,
+        summary = PreviewData.earningsSummary,
+        transactions = listOf(
+            com.qarmalabs.ridesaretz.driver.model.EarningsTransaction("t1", "RST-10291", 8_500, "Leo \u2022 10:42", TransactionStatus.COMPLETED),
+            com.qarmalabs.ridesaretz.driver.model.EarningsTransaction("t2", "RST-10288", 6_200, "Leo \u2022 09:15", TransactionStatus.COMPLETED),
+            com.qarmalabs.ridesaretz.driver.model.EarningsTransaction("t3", "RST-10271", 5_800, "Jana \u2022 17:20", TransactionStatus.CANCELLED),
+        ),
+    )
+    RideShareDriverTheme {
+        EarningsContent(state = state, onRetry = {})
+    }
+}
+
+@Preview
+@Composable
+private fun EarningsEmptyPreview() {
+    RideShareDriverTheme {
+        EarningsContent(state = EarningsUiState(isLoading = false, summary = null), onRetry = {})
     }
 }

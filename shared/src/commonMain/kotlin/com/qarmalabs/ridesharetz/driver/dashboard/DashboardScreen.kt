@@ -25,6 +25,9 @@ import com.qarmalabs.ridesaretz.driver.components.RSPrimaryButton
 import com.qarmalabs.ridesaretz.driver.components.RSScaffold
 import com.qarmalabs.ridesaretz.driver.components.RSStatRow
 import com.qarmalabs.ridesaretz.driver.components.RSStatusPill
+import org.jetbrains.compose.ui.tooling.preview.Preview
+import com.qarmalabs.ridesaretz.driver.preview.PreviewData
+import com.qarmalabs.ridesaretz.driver.theme.RideShareDriverTheme
 import com.qarmalabs.ridesaretz.driver.core.formatLocation
 import com.qarmalabs.ridesaretz.driver.core.formatOnlineTime
 import com.qarmalabs.ridesaretz.driver.core.formatTzs
@@ -56,6 +59,17 @@ fun DashboardScreen(
         viewModel.dispatch(DashboardIntent.Load)
     }
 
+    DashboardContent(
+        state = state,
+        onToggleAvailability = { viewModel.dispatch(DashboardIntent.ToggleAvailability) },
+    )
+}
+
+@Composable
+private fun DashboardContent(
+    state: DashboardState,
+    onToggleAvailability: () -> Unit,
+) {
     RSScaffold { _ ->
         Column(
             modifier = Modifier
@@ -72,7 +86,7 @@ fun DashboardScreen(
             }
 
             Spacer(Modifier.height(RSSpacing.M))
-            AvailabilityControl(state, onToggle = { viewModel.dispatch(DashboardIntent.ToggleAvailability) })
+            AvailabilityControl(state, onToggle = onToggleAvailability)
             Spacer(Modifier.height(RSSpacing.M))
             LocationCard(state)
             Spacer(Modifier.weight(1f))
@@ -207,5 +221,32 @@ private fun LocationCard(state: DashboardState) {
                 style = RSType.Label.copy(color = RSColor.Warning),
             )
         }
+    }
+}
+
+
+@Preview
+@Composable
+private fun DashboardOfflinePreview() {
+    RideShareDriverTheme {
+        DashboardContent(state = PreviewData.dashboard(online = false), onToggleAvailability = {})
+    }
+}
+
+@Preview
+@Composable
+private fun DashboardOnlinePreview() {
+    RideShareDriverTheme {
+        DashboardContent(state = PreviewData.dashboard(online = true), onToggleAvailability = {})
+    }
+}
+
+@Preview
+@Composable
+private fun DashboardReconnectingPreview() {
+    val state = PreviewData.dashboard(online = true)
+        .copy(connectionState = ConnectionState.CONNECTING)
+    RideShareDriverTheme {
+        DashboardContent(state = state, onToggleAvailability = {})
     }
 }

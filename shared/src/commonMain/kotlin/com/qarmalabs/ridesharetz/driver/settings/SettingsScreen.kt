@@ -20,6 +20,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import org.jetbrains.compose.ui.tooling.preview.Preview
+import com.qarmalabs.ridesaretz.driver.theme.RideShareDriverTheme
 import com.qarmalabs.ridesaretz.driver.components.RSCard
 import com.qarmalabs.ridesaretz.driver.components.RSDangerButton
 import com.qarmalabs.ridesaretz.driver.components.RSScaffold
@@ -36,6 +38,27 @@ fun SettingsScreen(
 ) {
     val state by viewModel.state.collectAsState()
 
+    SettingsContent(
+        state = state,
+        onNotificationsChanged = { viewModel.setNotifications(it) },
+        onSoundChanged = { viewModel.setSound(it) },
+        onLanguageChanged = { viewModel.setLanguage(it) },
+        onNavigationPreferenceChanged = { viewModel.setNavigationPreference(it) },
+        onShareLocationChanged = { viewModel.setShareLocationOnlyWhileOnline(it) },
+        onLogout = { viewModel.logout(onLoggedOut) },
+    )
+}
+
+@Composable
+private fun SettingsContent(
+    state: SettingsUiState,
+    onNotificationsChanged: (Boolean) -> Unit,
+    onSoundChanged: (Boolean) -> Unit,
+    onLanguageChanged: (AppLanguage) -> Unit,
+    onNavigationPreferenceChanged: (NavigationPreference) -> Unit,
+    onShareLocationChanged: (Boolean) -> Unit,
+    onLogout: () -> Unit,
+) {
     RSScaffold { _ ->
         Column(
             modifier = Modifier
@@ -48,13 +71,11 @@ fun SettingsScreen(
 
             RSSectionHeader("ARIFA")
             RSCard(modifier = Modifier.fillMaxWidth()) {
-                ToggleRow("Arifa za ombi la safari", state.notificationsEnabled) {
-                    viewModel.setNotifications(it)
-                }
+                ToggleRow("Arifa za ombi la safari", state.notificationsEnabled, onNotificationsChanged)
                 Spacer(Modifier.height(RSSpacing.M))
                 Box(Modifier.fillMaxWidth().height(RSShape.Hairline).background(RSColor.Divider))
                 Spacer(Modifier.height(RSSpacing.M))
-                ToggleRow("Mlio wa arifa", state.soundEnabled) { viewModel.setSound(it) }
+                ToggleRow("Mlio wa arifa", state.soundEnabled, onSoundChanged)
             }
 
             Spacer(Modifier.height(RSSpacing.M))
@@ -64,7 +85,7 @@ fun SettingsScreen(
                     SelectRow(
                         label = language.displayName,
                         selected = state.language == language,
-                        onClick = { viewModel.setLanguage(language) },
+                        onClick = { onLanguageChanged(language) },
                     )
                     if (language != AppLanguage.entries.last()) {
                         Spacer(Modifier.height(RSSpacing.S))
@@ -79,7 +100,7 @@ fun SettingsScreen(
                     SelectRow(
                         label = pref.displayName,
                         selected = state.preferredNavigationApp == pref,
-                        onClick = { viewModel.setNavigationPreference(pref) },
+                        onClick = { onNavigationPreferenceChanged(pref) },
                     )
                     if (pref != NavigationPreference.entries.last()) {
                         Spacer(Modifier.height(RSSpacing.S))
@@ -93,7 +114,8 @@ fun SettingsScreen(
                 ToggleRow(
                     "Toa eneo wakati mtandaoni tu",
                     state.shareLocationOnlyWhileOnline,
-                ) { viewModel.setShareLocationOnlyWhileOnline(it) }
+                    onShareLocationChanged,
+                )
             }
 
             Spacer(Modifier.height(RSSpacing.M))
@@ -110,7 +132,7 @@ fun SettingsScreen(
 
             RSDangerButton(
                 text = if (state.isLoggingOut) "Inatoka..." else "TOKA KWENYE AKAUNTI",
-                onClick = { viewModel.logout(onLoggedOut) },
+                onClick = onLogout,
                 enabled = !state.isLoggingOut,
                 isLoading = state.isLoggingOut,
             )
@@ -196,5 +218,19 @@ private fun InfoRow(label: String, value: String) {
     ) {
         Text(label, style = RSType.Label)
         Text(value, style = RSType.Label.copy(color = RSColor.TextSecondary))
+    }
+}
+
+
+@Preview
+@Composable
+private fun SettingsPreview() {
+    RideShareDriverTheme {
+        SettingsContent(
+            state = SettingsUiState(),
+            onNotificationsChanged = {}, onSoundChanged = {},
+            onLanguageChanged = {}, onNavigationPreferenceChanged = {},
+            onShareLocationChanged = {}, onLogout = {},
+        )
     }
 }

@@ -16,6 +16,9 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import org.jetbrains.compose.ui.tooling.preview.Preview
+import com.qarmalabs.ridesaretz.driver.preview.PreviewData
+import com.qarmalabs.ridesaretz.driver.theme.RideShareDriverTheme
 import com.qarmalabs.ridesaretz.driver.components.RSCard
 import com.qarmalabs.ridesaretz.driver.components.RSDriverAvatar
 import com.qarmalabs.ridesaretz.driver.components.RSErrorState
@@ -55,6 +58,20 @@ fun ProfileScreen(viewModel: ProfileViewModel) {
 
                 else -> {
                     val profile = state.profile ?: return@RSScaffold
+                    ProfileContent(profile)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ProfileContent(profile: com.qarmalabs.ridesaretz.driver.model.DriverProfile) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = RSSpacing.L),
+    ) {
                     RSCard(modifier = Modifier.fillMaxWidth()) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             RSDriverAvatar(initials = profile.initials)
@@ -94,9 +111,22 @@ fun ProfileScreen(viewModel: ProfileViewModel) {
                         Spacer(Modifier.height(RSSpacing.M))
                         RSStatRow(label = "Safari zilizokamilika", value = "${profile.completedTrips}")
                     }
-                }
-            }
-        }
+    }
+}
+
+@Preview
+@Composable
+private fun ProfileLoadedPreview() {
+    RideShareDriverTheme {
+        ProfileContent(PreviewData.driverProfile)
+    }
+}
+
+@Preview
+@Composable
+private fun ProfileUnverifiedPreview() {
+    RideShareDriverTheme {
+        ProfileContent(PreviewData.driverProfile.copy(isVerified = false))
     }
 }
 

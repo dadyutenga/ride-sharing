@@ -33,6 +33,9 @@ import com.qarmalabs.ridesaretz.driver.components.RSTripProgress
 import com.qarmalabs.ridesaretz.driver.core.formatDistance
 import com.qarmalabs.ridesaretz.driver.core.formatDuration
 import com.qarmalabs.ridesaretz.driver.core.formatTzs
+import org.jetbrains.compose.ui.tooling.preview.Preview
+import com.qarmalabs.ridesaretz.driver.preview.PreviewData
+import com.qarmalabs.ridesaretz.driver.theme.RideShareDriverTheme
 import com.qarmalabs.ridesaretz.driver.model.ActiveTrip
 import com.qarmalabs.ridesaretz.driver.model.PaymentMethod
 import com.qarmalabs.ridesaretz.driver.model.RideStop
@@ -268,4 +271,63 @@ private fun paymentLabel(method: PaymentMethod): String = when (method) {
     PaymentMethod.CASH -> "Malipo ya pesa taslimu"
     PaymentMethod.MOBILE_MONEY -> "M-Pesa"
     PaymentMethod.CARD -> "Kadi"
+}
+
+
+@Preview
+@Composable
+private fun TripHeadingToPickupPreview() {
+    RideShareDriverTheme {
+        TripActiveView(
+            state = ActiveTripState.TripActive(trip = PreviewData.trip()),
+            onArrive = {}, onBoarded = {}, onDroppedOff = {},
+            onCompleteRequested = {}, onCompleteConfirmed = {}, onCompleteDismissed = {},
+            onCancel = {},
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun TripArrivedAtPickupPreview() {
+    RideShareDriverTheme {
+        TripActiveView(
+            state = ActiveTripState.TripActive(
+                trip = PreviewData.trip(
+                    status = TripStatus.ARRIVED_AT_PICKUP,
+                    currentStopIndex = 0,
+                ),
+            ),
+            onArrive = {}, onBoarded = {}, onDroppedOff = {},
+            onCompleteRequested = {}, onCompleteConfirmed = {}, onCompleteDismissed = {},
+            onCancel = {},
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun TripAwaitingCompletionPreview() {
+    val stops = PreviewData.rideRequest.stops.sortedBy { it.order }
+    RideShareDriverTheme {
+        TripActiveView(
+            state = ActiveTripState.TripActive(
+                trip = PreviewData.trip(
+                    status = TripStatus.AWAITING_COMPLETION,
+                    currentStopIndex = stops.size,
+                ),
+            ),
+            onArrive = {}, onBoarded = {}, onDroppedOff = {},
+            onCompleteRequested = {}, onCompleteConfirmed = {}, onCompleteDismissed = {},
+            onCancel = {},
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun TripCompletedSummaryPreview() {
+    RideShareDriverTheme {
+        TripSummaryView(summary = PreviewData.tripSummary, onDone = {})
+    }
 }

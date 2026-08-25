@@ -19,6 +19,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import org.jetbrains.compose.ui.tooling.preview.Preview
+import com.qarmalabs.ridesaretz.driver.preview.PreviewData
+import com.qarmalabs.ridesaretz.driver.theme.RideShareDriverTheme
 import com.qarmalabs.ridesaretz.driver.components.RSCard
 import com.qarmalabs.ridesaretz.driver.components.RSEmptyState
 import com.qarmalabs.ridesaretz.driver.components.RSLoadingState
@@ -38,6 +41,19 @@ fun HistoryScreen(viewModel: HistoryViewModel) {
 
     LaunchedEffect(Unit) { viewModel.load() }
 
+    HistoryContent(
+        state = state,
+        onSelectFilter = { viewModel.setFilter(it) },
+        onRetry = { viewModel.load() },
+    )
+}
+
+@Composable
+private fun HistoryContent(
+    state: HistoryUiState,
+    onSelectFilter: (HistoryFilter) -> Unit,
+    onRetry: () -> Unit,
+) {
     RSScaffold { _ ->
         Column(Modifier.fillMaxSize()) {
             Spacer(Modifier.height(RSSpacing.L))
@@ -50,7 +66,7 @@ fun HistoryScreen(viewModel: HistoryViewModel) {
 
             FilterChips(
                 selected = state.filter,
-                onSelect = { viewModel.setFilter(it) },
+                onSelect = onSelectFilter,
             )
 
             when {
@@ -61,7 +77,7 @@ fun HistoryScreen(viewModel: HistoryViewModel) {
                     title = "Samahani",
                     message = state.errorMessage ?: "",
                     actionText = "JARIBU TENA",
-                    onAction = { viewModel.load() },
+                    onAction = onRetry,
                 )
 
                 state.visibleItems.isEmpty() -> RSEmptyState(
@@ -146,5 +162,22 @@ private fun HistoryCard(item: com.qarmalabs.ridesaretz.driver.model.HistoryItem)
                 ),
             )
         }
+    }
+}
+
+
+@Preview
+@Composable
+private fun HistoryLoadedPreview() {
+    RideShareDriverTheme {
+        HistoryContent(state = PreviewData.historyState, onSelectFilter = {}, onRetry = {})
+    }
+}
+
+@Preview
+@Composable
+private fun HistoryEmptyPreview() {
+    RideShareDriverTheme {
+        HistoryContent(state = HistoryUiState(isLoading = false, items = emptyList()), onSelectFilter = {}, onRetry = {})
     }
 }

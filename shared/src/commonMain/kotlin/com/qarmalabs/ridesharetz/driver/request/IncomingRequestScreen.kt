@@ -27,6 +27,9 @@ import com.qarmalabs.ridesaretz.driver.components.RSStatusPill
 import com.qarmalabs.ridesaretz.driver.core.formatDistance
 import com.qarmalabs.ridesaretz.driver.core.formatDuration
 import com.qarmalabs.ridesaretz.driver.core.formatTzs
+import org.jetbrains.compose.ui.tooling.preview.Preview
+import com.qarmalabs.ridesaretz.driver.preview.PreviewData
+import com.qarmalabs.ridesaretz.driver.theme.RideShareDriverTheme
 import com.qarmalabs.ridesaretz.driver.model.RideRequest
 import com.qarmalabs.ridesaretz.driver.model.RideStop
 import com.qarmalabs.ridesaretz.driver.model.StopKind
@@ -54,6 +57,19 @@ fun IncomingRequestScreen(
         }
     }
 
+    IncomingRequestContent(
+        state = state,
+        onAccept = { viewModel.dispatch(IncomingRequestIntent.AcceptClicked) },
+        onDecline = { viewModel.dispatch(IncomingRequestIntent.DeclineClicked) },
+    )
+}
+
+@Composable
+private fun IncomingRequestContent(
+    state: IncomingRequestState,
+    onAccept: () -> Unit,
+    onDecline: () -> Unit,
+) {
     RSScaffold { _ ->
         Column(
             modifier = Modifier
@@ -93,9 +109,9 @@ fun IncomingRequestScreen(
             // Action buttons — disabled while processing to prevent double actions.
             when (val s = state) {
                 is IncomingRequestState.Error -> {
-                    RSPrimaryButton(text = "JARIBU TENA", onClick = { viewModel.dispatch(IncomingRequestIntent.AcceptClicked) })
+                    RSPrimaryButton(text = "JARIBU TENA", onClick = onAccept)
                     Spacer(Modifier.height(RSSpacing.M))
-                    RSDangerButton(text = "FUNGA", onClick = { viewModel.dispatch(IncomingRequestIntent.DeclineClicked) })
+                    RSDangerButton(text = "FUNGA", onClick = onDecline)
                 }
 
                 IncomingRequestState.Expired, IncomingRequestState.NotFound -> Unit
@@ -103,14 +119,14 @@ fun IncomingRequestScreen(
                 else -> {
                     RSPrimaryButton(
                         text = "KUBALI",
-                        onClick = { viewModel.dispatch(IncomingRequestIntent.AcceptClicked) },
+                        onClick = onAccept,
                         enabled = (state as? IncomingRequestState.RequestReceived)?.canAct == true,
                         isLoading = state is IncomingRequestState.Accepting,
                     )
                     Spacer(Modifier.height(RSSpacing.M))
                     RSDangerButton(
                         text = "KATAA",
-                        onClick = { viewModel.dispatch(IncomingRequestIntent.DeclineClicked) },
+                        onClick = onDecline,
                         enabled = state !is IncomingRequestState.Accepting && state !is IncomingRequestState.Declining,
                         isLoading = state is IncomingRequestState.Declining,
                     )
@@ -236,4 +252,43 @@ private fun StopLine(stop: RideStop) {
         title = stop.address,
         subtitle = stop.passenger?.let { "${it.name} • ${it.maskedPhone}" },
     )
+}
+
+
+@Preview
+@Composable
+private fun IncomingRequestCountdownPreview() {
+    RideShareDriverTheme {
+        val request = PreviewData.rideRequest
+        IncomingRequestContent(
+            state = IncomingRequestState.RequestReceived(
+                request = request,
+                secondsRemaining = 12,
+                initialSeconds = request.expiresInSeconds,
+            ),
+            onAccept = {}, onDecline = {},
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun IncomingRequestAcceptingPreview() {
+    RideShareDriverTheme {
+        IncomingRequestContent(
+            state = IncomingRequestState.Accepting(PreviewData.rideRequest),
+            onAccept = {}, onDecline = {},
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun IncomingRequestExpiredPreview() {
+    RideShareDriverTheme {
+        IncomingRequestContent(
+            state = IncomingRequestState.Expired,
+            onAccept = {}, onDecline = {},
+        )
+    }
 }
