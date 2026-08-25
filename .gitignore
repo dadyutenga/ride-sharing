@@ -16,3 +16,6 @@ local.properties
 
 # Module build outputs
 build/
+
+# Kotlin tooling cache
+.kotlin/

@@ -16,6 +16,9 @@ kotlin {
         compilerOptions {
             jvmTarget.set(JvmTarget.JVM_11)
         }
+
+        // Enable host-side unit tests for MVI reducer/ViewModel tests.
+        withHostTestBuilder {}.configure {}
     }
 
     listOf(
@@ -36,6 +39,12 @@ kotlin {
             implementation(compose.ui)
 
             implementation(libs.kotlinx.coroutines.core)
+            implementation(libs.jetbrains.lifecycle.viewmodel)
+            implementation(libs.jetbrains.navigation.compose)
+        }
+        commonTest.dependencies {
+            implementation(kotlin("test"))
+            implementation(libs.kotlinx.coroutines.test)
         }
     }
 }
